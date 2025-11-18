@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Karaoke Battle - ร้องเพลงชิงแชมป์</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #ffd700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Room Setup */
+        .room-setup {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+
+        option {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff006e, #d00000);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #555, #777);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+            width: auto;
+            margin: 5px 5px 5px 0;
+        }
+
+        /* Karaoke Player */
+        .player-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            background: #000;
+        }
+
+        .player-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Camera */
+        .camera-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .camera-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #888;
+            font-size: 1.5em;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .snapshot-preview {
+            width: 100%;
+            max-width: 200px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        /* Recording Controls */
+        .recording-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .record-btn {
+            flex: 1;
+            padding: 20px;
+            font-size: 1.2em;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .record-btn.recording {
+            background: #ff006e;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Score Display */
+        .score-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .score-card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .score-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            transition: width 1s ease;
+        }
+
+        /* Mic Test */
+        .mic-test {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .mic-level {
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .mic-level-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            transition: width 0.1s ease;
+            width: 0%;
+        }
+
+        .mic-status {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        /* Participants List */
+        .participants {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .participant-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .participant-item.banned {
+            opacity: 0.5;
+            background: rgba(255, 0, 0, 0.2);
+        }
+
+        .participant-item.champion {
+            border: 3px solid gold;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .participant-info {
+            flex: 1;
+        }
+
+        .participant-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .participant-status {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .participant-score {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+            margin-right: 15px;
+        }
+
+        .champion-star {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 2em;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vote-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .vote-btn.upvote {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .vote-btn.downvote {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .vote-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Audio Visualizer */
+        .visualizer {
+            width: 100%;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visualizer canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            margin-top: 20px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .rank {
+            font-size: 1.5em;
+            font-weight: bold;
+            width: 50px;
+            text-align: center;
+        }
+
+        .rank.gold { color: #ffd700; }
+        .rank.silver { color: #c0c0c0; }
+        .rank.bronze { color: #cd7f32; }
+
+        .qualified-badge {
+            background: #2ecc71;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .eliminated-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        /* Comments */
+        .comments-section {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .comment-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .comment-text {
+            font-size: 0.95em;
+        }
+
+        .comment-time {
+            font-size: 0.75em;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .comment-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .comment-input textarea {
+            flex: 1;
+            min-height: 60px;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+        }
+
+        .admin-badge {
+            background: #ff006e;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .admin-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .creator-name {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .score-display {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 Karaoke Battle 🎤</h1>
+            <div class="subtitle">ร้องเพลงชิงแชมป์ พร้อมระบบให้คะแนน AI + เพื่อน</div>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(255, 215, 0, 0.2); border-radius: 10px; font-size: 0.85em;">
+                📱 <strong>สำหรับ Android/iOS:</strong> ต้องใช้ <strong>HTTPS</strong> เท่านั้น<br>
+                <small>(กล้อง/ไมค์จะไม่ทำงานกับ HTTP หรือ file://)</small>
+            </div>
+        </div>
+
+        <!-- Room Setup -->
+        <div class="panel" id="setupPanel">
+            <div class="panel-title">🏠 สร้าง/เข้าร่วมห้อง</div>
+
+            <div class="room-setup">
+                <div class="form-group">
+                    <label>ชื่อของคุณ</label>
+                    <input type="text" id="userName" placeholder="กรอกชื่อของคุณ">
+                </div>
+
+                <div class="form-group">
+                    <label>รหัสห้อง</label>
+                    <input type="text" id="roomCode" placeholder="กรอกรหัสห้อง หรือจะสร้างใหม่">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="isAdmin" style="width: auto; margin-right: 10px;">
+                        เข้าร่วมในฐานะ Admin
+                    </label>
+                </div>
+
+                <button class="btn btn-primary" onclick="joinRoom()">
+                    🚪 เข้าร่วมห้อง
+                </button>
+                <button class="btn btn-success" onclick="createRoom()">
+                    ➕ สร้างห้องใหม่
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div id="gameArea" style="display: none;">
+            <div class="main-layout">
+                <!-- Karaoke Player & Camera -->
+                <div>
+                    <div class="panel">
+                        <div class="panel-title">🎬 เพลงคาราโอเกะ</div>
+
+                        <div class="player-container">
+                            <div id="player"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>YouTube Karaoke URL</label>
+                            <input type="text" id="karaokeUrl" placeholder="วาง YouTube URL เพลงคาราโอเกะ">
+                            <button class="btn btn-primary" onclick="loadKaraoke()">โหลดเพลง</button>
+                        </div>
+
+                        <!-- Camera Section -->
+                        <div class="panel-title" style="margin-top: 20px;">📸 กล้องถ่ายรูป</div>
+
+                        <div class="camera-container" id="cameraContainer">
+                            <video id="cameraVideo" autoplay playsinline style="display: none;"></video>
+                            <canvas id="cameraCanvas" style="display: none;"></canvas>
+                            <div class="camera-placeholder" id="cameraPlaceholder">
+                                📷 คลิกเปิดกล้องเพื่อถ่ายรูป
+                            </div>
+                        </div>
+
+                        <div class="camera-controls">
+                            <button class="btn btn-success" onclick="startCamera()" style="flex: 1;">📷 เปิดกล้อง</button>
+                            <button class="btn btn-danger" onclick="stopCamera()" style="flex: 1;">⏹️ ปิดกล้อง</button>
+                            <button class="btn btn-primary" onclick="takeSnapshot()" style="flex: 1;">📸 ถ่ายรูป</button>
+                        </div>
+
+                        <div id="snapshotPreview"></div>
+
+                        <!-- Mic Test Section -->
+                        <div class="panel-title" style="margin-top: 20px;">🎤 เช็คไมโครโฟน</div>
+
+                        <div class="mic-test">
+                            <button class="btn btn-primary" onclick="toggleMicTest()">
+                                🎤 <span id="micTestBtn">เริ่มทดสอบไมค์</span>
+                            </button>
+                            <div class="mic-level">
+                                <div class="mic-level-fill" id="micLevelFill"></div>
+                            </div>
+                            <div class="mic-status" id="micStatus">กดปุ่มเพื่อทดสอบไมโครโฟน</div>
+                        </div>
+
+                        <!-- Recording Controls -->
+                        <div class="recording-controls">
+                            <button class="record-btn btn-danger" id="recordBtn" onclick="toggleRecording()">
+                                🎤 กดเพื่อร้อง
+                            </button>
+                        </div>
+
+                        <!-- Audio Visualizer -->
+                        <div class="visualizer">
+                            <canvas id="visualizer"></canvas>
+                        </div>
+
+                        <!-- Score Display -->
+                        <div class="score-display">
+                            <div class="score-card">
+                                <div class="score-label">🤖 คะแนน AI</div>
+                                <div class="score-value" id="aiScore">0</div>
+                                <div class="score-bar">
+                                    <div class="score-fill" id="aiScoreBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="score-card">
+                                <div class="score-label">👥 คะแนนเพื่อน</div>
+                                <div class="score-value" id="friendScore">0</div>
+                                <div class="score-bar">
+                                    <div class="score-fill" id="friendScoreBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="qualificationStatus" style="text-align: center; padding: 15px; border-radius: 10px; margin-top: 15px; display: none;">
+                            <h3 id="qualificationText"></h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Participants & Admin Panel -->
+                <div>
+                    <div class="panel" id="participantsPanel">
+                        <div class="panel-title">
+                            👥 ผู้เข้าร่วม (<span id="participantCount">0</span>)
+                            <span id="adminBadgeHeader" style="display: none;" class="admin-badge">ADMIN</span>
+                        </div>
+
+                        <div class="participants" id="participantsList">
+                            <!-- Participants will be added here -->
+                        </div>
+                    </div>
+
+                    <div class="panel leaderboard">
+                        <div class="panel-title">🏆 กระดานคะแนน</div>
+
+                        <div id="leaderboardList">
+                            <!-- Leaderboard items will be added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div>
+                    <div class="panel">
+                        <div class="panel-title">💬 กระดานแสดงความคิดเห็น</div>
+
+                        <div class="comments-section" id="commentsList">
+                            <div style="text-align: center; color: #888;">
+                                ยังไม่มีความคิดเห็น<br>
+                                <small>เป็นคนแรกที่แสดงความคิดเห็น!</small>
+                            </div>
+                        </div>
+
+                        <div class="comment-input">
+                            <textarea id="commentText" placeholder="แสดงความคิดเห็น..."></textarea>
+                            <button class="btn btn-primary" onclick="postComment()" style="width: auto; padding: 10px 20px;">
+                                📝 โพสต์
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div>
+                🎤 Karaoke Battle System<br>
+                สร้างโดย <span class="creator-name">Pongsak Tamkeaw</span><br>
+                <small>© 2024 All Rights Reserved</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- YouTube iframe API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        // Global Variables
+        let player;
+        let currentRoom = null;
+        let currentUser = null;
+        let participants = [];
+        let comments = [];
+        let isRecording = false;
+        let mediaRecorder;
+        let audioChunks = [];
+        let audioContext;
+        let analyser;
+        let dataArray;
+        let visualizerCanvas;
+        let visualizerCtx;
+        let animationId;
+        let cameraStream = null;
+        let isCameraActive = false;
+        let micTestStream = null;
+        let isMicTesting = false;
+        let micTestAnimationId = null;
+
+        // Room Management
+        function createRoom() {
+            const userName = document.getElementById('userName').value.trim();
+            if (!userName) {
+                alert('กรุณากรอกชื่อของคุณ');
+                return;
+            }
+
+            const roomCode = generateRoomCode();
+            document.getElementById('roomCode').value = roomCode;
+
+            joinRoom();
+        }
+
+        function joinRoom() {
+            const userName = document.getElementById('userName').value.trim();
+            const roomCode = document.getElementById('roomCode').value.trim();
+            const isAdmin = document.getElementById('isAdmin').checked;
+
+            if (!userName || !roomCode) {
+                alert('กรุณากรอกชื่อและรหัสห้อง');
+                return;
+            }
+
+            currentUser = {
+                name: userName,
+                id: Date.now(),
+                aiScore: 0,
+                friendScore: 0,
+                totalScore: 0,
+                votes: [],
+                isAdmin: isAdmin,
+                isBanned: false,
+                isChampion: false
+            };
+
+            currentRoom = roomCode;
+
+            // Load room data from localStorage
+            const roomData = JSON.parse(localStorage.getItem('karaoke_room_' + roomCode)) || {
+                code: roomCode,
+                participants: [],
+                comments: [],
+                currentSong: null // Admin's selected song
+            };
+
+            // Add current user to participants
+            const existingUser = roomData.participants.find(p => p.name === userName);
+            if (!existingUser) {
+                roomData.participants.push(currentUser);
+            } else {
+                currentUser = existingUser;
+            }
+
+            participants = roomData.participants;
+            comments = roomData.comments || [];
+            localStorage.setItem('karaoke_room_' + roomCode, JSON.stringify(roomData));
+
+            // Show game area
+            document.getElementById('setupPanel').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+
+            // Show admin badge if admin
+            if (currentUser.isAdmin) {
+                document.getElementById('adminBadgeHeader').style.display = 'inline-block';
+                document.getElementById('participantsPanel').classList.add('admin-panel');
+            }
+
+            renderParticipants();
+            renderComments();
+            updateLeaderboard();
+
+            alert(`เข้าร่วมห้อง ${roomCode} สำเร็จ!\nคุณคือ: ${userName}${isAdmin ? ' (ADMIN)' : ''}`);
+        }
+
+        function generateRoomCode() {
+            return 'ROOM' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        }
+
+        // Camera Functions
+        async function startCamera() {
+            try {
+                // Check if mediaDevices is supported
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alert('❌ เบราว์เซอร์ของคุณไม่รองรับกล้อง\n\nกรุณา:\n1. ใช้ HTTPS (ไม่ใช่ HTTP)\n2. ใช้เบราว์เซอร์ที่รองรับ (Chrome, Firefox, Safari)\n3. อนุญาตการเข้าถึงกล้อง');
+                    return;
+                }
+
+                // Request camera with Android-friendly settings
+                const constraints = {
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                };
+
+                cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+                const videoElement = document.getElementById('cameraVideo');
+                videoElement.srcObject = cameraStream;
+                videoElement.style.display = 'block';
+                document.getElementById('cameraPlaceholder').style.display = 'none';
+                isCameraActive = true;
+
+                alert('📷 เปิดกล้องสำเร็จ!');
+            } catch (error) {
+                console.error('Camera error:', error);
+                let errorMsg = 'ไม่สามารถเข้าถึงกล้องได้\n\n';
+
+                if (error.name === 'NotAllowedError') {
+                    errorMsg += '❌ คุณไม่ได้อนุญาตให้เข้าถึงกล้อง\nกรุณาอนุญาตในการตั้งค่าเบราว์เซอร์';
+                } else if (error.name === 'NotFoundError') {
+                    errorMsg += '❌ ไม่พบกล้องในอุปกรณ์';
+                } else if (error.name === 'NotReadableError') {
+                    errorMsg += '❌ กล้องกำลังถูกใช้งานโดยแอปอื่น';
+                } else if (error.name === 'SecurityError') {
+                    errorMsg += '❌ ต้องใช้ HTTPS เท่านั้น\n(ไม่สามารถใช้กล้องกับ HTTP ได้)';
+                } else {
+                    errorMsg += '❌ ' + error.message;
+                }
+
+                alert(errorMsg);
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                document.getElementById('cameraVideo').style.display = 'none';
+                document.getElementById('cameraPlaceholder').style.display = 'flex';
+                isCameraActive = false;
+                alert('⏹️ ปิดกล้องแล้ว');
+            }
+        }
+
+        function takeSnapshot() {
+            if (!isCameraActive) {
+                alert('กรุณาเปิดกล้องก่อน');
+                return;
+            }
+
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+
+            // Convert to image
+            const imageData = canvas.toDataURL('image/png');
+
+            // Display preview
+            const preview = document.getElementById('snapshotPreview');
+            preview.innerHTML = `
+                <div style="margin-top: 15px;">
+                    <h4>📸 ภาพถ่ายล่าสุด:</h4>
+                    <img src="${imageData}" class="snapshot-preview" alt="Snapshot">
+                    <div style="margin-top: 10px;">
+                        <a href="${imageData}" download="karaoke-photo-${Date.now()}.png" class="btn btn-success btn-small">
+                            💾 บันทึกรูป
+                        </a>
+                    </div>
+                </div>
+            `;
+
+            alert('📸 ถ่ายรูปสำเร็จ!');
+        }
+
+        // Mic Test Functions
+        async function toggleMicTest() {
+            if (!isMicTesting) {
+                await startMicTest();
+            } else {
+                stopMicTest();
+            }
+        }
+
+        async function startMicTest() {
+            try {
+                // Check if mediaDevices is supported
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alert('❌ เบราว์เซอร์ของคุณไม่รองรับไมโครโฟน\n\nกรุณา:\n1. ใช้ HTTPS (ไม่ใช่ HTTP)\n2. ใช้เบราว์เซอร์ที่รองรับ (Chrome, Firefox, Safari)\n3. อนุญาตการเข้าถึงไมโครโฟน');
+                    return;
+                }
+
+                micTestStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioContext.createMediaStreamSource(micTestStream);
+                const analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+
+                source.connect(analyser);
+
+                isMicTesting = true;
+                document.getElementById('micTestBtn').textContent = 'หยุดทดสอบ';
+                document.getElementById('micStatus').textContent = '🎤 กำลังทดสอบ... พูดหรือร้องเพลงเพื่อดูระดับเสียง';
+
+                function updateMicLevel() {
+                    if (!isMicTesting) return;
+
+                    analyser.getByteFrequencyData(dataArray);
+                    const average = dataArray.reduce((a, b) => a + b) / bufferLength;
+                    const percentage = Math.min(100, (average / 255) * 100 * 2);
+
+                    document.getElementById('micLevelFill').style.width = percentage + '%';
+
+                    if (percentage > 50) {
+                        document.getElementById('micStatus').textContent = '🎤 เสียงดีมาก! ไมค์ทำงานปกติ';
+                    } else if (percentage > 20) {
+                        document.getElementById('micStatus').textContent = '🎤 ไมค์ทำงาน แต่ควรพูดดังขึ้น';
+                    } else if (percentage > 5) {
+                        document.getElementById('micStatus').textContent = '⚠️ เสียงเบาเกินไป';
+                    }
+
+                    micTestAnimationId = requestAnimationFrame(updateMicLevel);
+                }
+
+                updateMicLevel();
+            } catch (error) {
+                console.error('Microphone error:', error);
+                let errorMsg = 'ไม่สามารถเข้าถึงไมโครโฟนได้\n\n';
+
+                if (error.name === 'NotAllowedError') {
+                    errorMsg += '❌ คุณไม่ได้อนุญาตให้เข้าถึงไมโครโฟน\nกรุณาอนุญาตในการตั้งค่าเบราว์เซอร์';
+                } else if (error.name === 'NotFoundError') {
+                    errorMsg += '❌ ไม่พบไมโครโฟนในอุปกรณ์';
+                } else if (error.name === 'NotReadableError') {
+                    errorMsg += '❌ ไมโครโฟนกำลังถูกใช้งานโดยแอปอื่น';
+                } else if (error.name === 'SecurityError') {
+                    errorMsg += '❌ ต้องใช้ HTTPS เท่านั้น\n(ไม่สามารถใช้ไมโครโฟนกับ HTTP ได้)';
+                } else {
+                    errorMsg += '❌ ' + error.message;
+                }
+
+                alert(errorMsg);
+            }
+        }
+
+        function stopMicTest() {
+            if (micTestStream) {
+                micTestStream.getTracks().forEach(track => track.stop());
+                isMicTesting = false;
+                document.getElementById('micTestBtn').textContent = 'เริ่มทดสอบไมค์';
+                document.getElementById('micStatus').textContent = 'กดปุ่มเพื่อทดสอบไมโครโฟน';
+                document.getElementById('micLevelFill').style.width = '0%';
+
+                if (micTestAnimationId) {
+                    cancelAnimationFrame(micTestAnimationId);
+                }
+            }
+        }
+
+        // YouTube Player
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: '',
+                playerVars: {
+                    autoplay: 0,
+                    controls: 1
+                }
+            });
+        }
+
+        function loadKaraoke() {
+            const url = document.getElementById('karaokeUrl').value.trim();
+            const videoId = extractVideoId(url);
+
+            if (videoId) {
+                player.loadVideoById(videoId);
+            } else {
+                alert('กรุณาใส่ YouTube URL ที่ถูกต้อง');
+            }
+        }
+
+        function extractVideoId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+                /^([a-zA-Z0-9_-]{11})$/
+            ];
+
+            for (let pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        // Recording
+        async function toggleRecording() {
+            if (!isRecording) {
+                await startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+        async function startRecording() {
+            try {
+                // Check if mediaDevices is supported
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alert('❌ เบราว์เซอร์ของคุณไม่รองรับการบันทึกเสียง\n\nกรุณา:\n1. ใช้ HTTPS (ไม่ใช่ HTTP)\n2. ใช้เบราว์เซอร์ที่รองรับ (Chrome, Firefox, Safari)\n3. อนุญาตการเข้าถึงไมโครโฟน');
+                    return;
+                }
+
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    analyzePerformance(audioBlob);
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+
+                document.getElementById('recordBtn').textContent = '⏹️ หยุดร้อง';
+                document.getElementById('recordBtn').classList.add('recording');
+
+                // Start visualizer
+                setupVisualizer(stream);
+
+                alert('🎤 เริ่มบันทึกเสียง! ร้องเพลงได้เลย');
+            } catch (error) {
+                console.error('Recording error:', error);
+                let errorMsg = 'ไม่สามารถบันทึกเสียงได้\n\n';
+
+                if (error.name === 'NotAllowedError') {
+                    errorMsg += '❌ คุณไม่ได้อนุญาตให้เข้าถึงไมโครโฟน\nกรุณาอนุญาตในการตั้งค่าเบราว์เซอร์';
+                } else if (error.name === 'NotFoundError') {
+                    errorMsg += '❌ ไม่พบไมโครโฟนในอุปกรณ์';
+                } else if (error.name === 'NotReadableError') {
+                    errorMsg += '❌ ไมโครโฟนกำลังถูกใช้งานโดยแอปอื่น';
+                } else if (error.name === 'SecurityError') {
+                    errorMsg += '❌ ต้องใช้ HTTPS เท่านั้น\n(ไม่สามารถใช้ไมโครโฟนกับ HTTP ได้)';
+                } else {
+                    errorMsg += '❌ ' + error.message;
+                }
+
+                alert(errorMsg);
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+
+                document.getElementById('recordBtn').textContent = '🎤 กดเพื่อร้อง';
+                document.getElementById('recordBtn').classList.remove('recording');
+
+                // Stop visualizer
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+
+                alert('⏹️ หยุดบันทึก! กำลังประเมินคะแนน...');
+            }
+        }
+
+        // Audio Visualizer
+        function setupVisualizer(stream) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioContext.createMediaStreamSource(stream);
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+
+            const bufferLength = analyser.frequencyBinCount;
+            dataArray = new Uint8Array(bufferLength);
+
+            source.connect(analyser);
+
+            visualizerCanvas = document.getElementById('visualizer');
+            visualizerCtx = visualizerCanvas.getContext('2d');
+
+            visualizerCanvas.width = visualizerCanvas.offsetWidth;
+            visualizerCanvas.height = visualizerCanvas.offsetHeight;
+
+            drawVisualizer();
+        }
+
+        function drawVisualizer() {
+            animationId = requestAnimationFrame(drawVisualizer);
+
+            analyser.getByteFrequencyData(dataArray);
+
+            visualizerCtx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            visualizerCtx.fillRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+
+            const barWidth = (visualizerCanvas.width / dataArray.length) * 2.5;
+            let barHeight;
+            let x = 0;
+
+            for (let i = 0; i < dataArray.length; i++) {
+                barHeight = (dataArray[i] / 255) * visualizerCanvas.height;
+
+                const gradient = visualizerCtx.createLinearGradient(0, visualizerCanvas.height - barHeight, 0, visualizerCanvas.height);
+                gradient.addColorStop(0, '#ffd700');
+                gradient.addColorStop(1, '#ff006e');
+
+                visualizerCtx.fillStyle = gradient;
+                visualizerCtx.fillRect(x, visualizerCanvas.height - barHeight, barWidth, barHeight);
+
+                x += barWidth + 1;
+            }
+        }
+
+        // AI Score Analysis (Simulated)
+        function analyzePerformance(audioBlob) {
+            // Simulated AI analysis
+            setTimeout(() => {
+                const aiScore = Math.floor(Math.random() * 50) + 50; // 50-100
+                currentUser.aiScore = aiScore;
+
+                updateScore();
+                checkQualification();
+
+                alert(`🤖 AI ให้คะแนน: ${aiScore}/100`);
+            }, 1500);
+        }
+
+        // Admin Functions
+        function banParticipant(participantId) {
+            if (!currentUser.isAdmin) {
+                alert('❌ เฉพาะ Admin เท่านั้นที่สามารถแบนได้');
+                return;
+            }
+
+            if (confirm('ต้องการแบนผู้ใช้นี้?')) {
+                const participant = participants.find(p => p.id === participantId);
+                if (participant) {
+                    participant.isBanned = true;
+                    saveRoomData();
+                    renderParticipants();
+                    alert('🚫 แบนผู้ใช้สำเร็จ');
+                }
+            }
+        }
+
+        function unbanParticipant(participantId) {
+            if (!currentUser.isAdmin) {
+                alert('❌ เฉพาะ Admin เท่านั้นที่สามารถปลดแบนได้');
+                return;
+            }
+
+            const participant = participants.find(p => p.id === participantId);
+            if (participant) {
+                participant.isBanned = false;
+                saveRoomData();
+                renderParticipants();
+                alert('✅ ปลดแบนผู้ใช้สำเร็จ');
+            }
+        }
+
+        function kickParticipant(participantId) {
+            if (!currentUser.isAdmin) {
+                alert('❌ เฉพาะ Admin เท่านั้นที่สามารถเตะออกได้');
+                return;
+            }
+
+            if (confirm('ต้องการเตะผู้ใช้นี้ออกจากห้อง?')) {
+                participants = participants.filter(p => p.id !== participantId);
+                saveRoomData();
+                renderParticipants();
+                updateLeaderboard();
+                alert('👢 เตะผู้ใช้ออกสำเร็จ');
+            }
+        }
+
+        function setChampion(participantId) {
+            if (!currentUser.isAdmin) {
+                alert('❌ เฉพาะ Admin เท่านั้นที่สามารถตั้งแชมป์ได้');
+                return;
+            }
+
+            // Remove champion from all
+            participants.forEach(p => p.isChampion = false);
+
+            // Set new champion
+            const participant = participants.find(p => p.id === participantId);
+            if (participant) {
+                participant.isChampion = true;
+                saveRoomData();
+                renderParticipants();
+                updateLeaderboard();
+                alert(`⭐ ตั้ง ${participant.name} เป็นแชมป์แล้ว!`);
+            }
+        }
+
+        // Scoring
+        function voteParticipant(participantId, isUpvote) {
+            const participant = participants.find(p => p.id === participantId);
+            if (!participant) return;
+
+            if (participant.isBanned) {
+                alert('❌ ผู้ใช้นี้ถูกแบน ไม่สามารถโหวตได้');
+                return;
+            }
+
+            // Check if already voted
+            const hasVoted = participant.votes.find(v => v.voterId === currentUser.id);
+            if (hasVoted) {
+                alert('คุณโหวตให้ผู้นี้แล้ว');
+                return;
+            }
+
+            const voteValue = isUpvote ? 10 : -5;
+            participant.votes.push({
+                voterId: currentUser.id,
+                voterName: currentUser.name,
+                value: voteValue
+            });
+
+            participant.friendScore = participant.votes.reduce((sum, v) => sum + v.value, 0);
+            participant.totalScore = Math.round((participant.aiScore + participant.friendScore) / 2);
+
+            saveRoomData();
+            renderParticipants();
+            updateLeaderboard();
+
+            alert(`${isUpvote ? '👍' : '👎'} โหวต ${participant.name} สำเร็จ!`);
+        }
+
+        function updateScore() {
+            document.getElementById('aiScore').textContent = currentUser.aiScore;
+            document.getElementById('aiScoreBar').style.width = currentUser.aiScore + '%';
+
+            document.getElementById('friendScore').textContent = currentUser.friendScore;
+            document.getElementById('friendScoreBar').style.width = Math.min(currentUser.friendScore, 100) + '%';
+
+            currentUser.totalScore = Math.round((currentUser.aiScore + currentUser.friendScore) / 2);
+
+            saveRoomData();
+            renderParticipants();
+            updateLeaderboard();
+        }
+
+        function checkQualification() {
+            const status = document.getElementById('qualificationStatus');
+            const text = document.getElementById('qualificationText');
+
+            if (currentUser.totalScore >= 50) {
+                status.style.display = 'block';
+                status.style.background = 'rgba(46, 204, 113, 0.3)';
+                text.textContent = '🎉 ยินดีด้วย! คุณผ่านเข้ารอบ! (คะแนนรวม: ' + currentUser.totalScore + '%)';
+            } else {
+                status.style.display = 'block';
+                status.style.background = 'rgba(231, 76, 60, 0.3)';
+                text.textContent = '😢 คุณไม่ผ่านเข้ารอบ (คะแนนรวม: ' + currentUser.totalScore + '% ต้องการ 50%+)';
+            }
+        }
+
+        // Comments Functions
+        function postComment() {
+            const text = document.getElementById('commentText').value.trim();
+            if (!text) {
+                alert('กรุณาพิมพ์ความคิดเห็น');
+                return;
+            }
+
+            if (currentUser.isBanned) {
+                alert('❌ คุณถูกแบน ไม่สามารถแสดงความคิดเห็นได้');
+                return;
+            }
+
+            const comment = {
+                id: Date.now(),
+                author: currentUser.name,
+                authorId: currentUser.id,
+                text: text,
+                timestamp: new Date().toLocaleString('th-TH')
+            };
+
+            comments.push(comment);
+            saveRoomData();
+            renderComments();
+
+            document.getElementById('commentText').value = '';
+        }
+
+        function renderComments() {
+            const container = document.getElementById('commentsList');
+
+            if (comments.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: #888;">
+                        ยังไม่มีความคิดเห็น<br>
+                        <small>เป็นคนแรกที่แสดงความคิดเห็น!</small>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = comments.slice().reverse().map(c => `
+                <div class="comment-item">
+                    <div class="comment-author">
+                        ${c.author}
+                        ${c.authorId === currentUser.id ? ' (คุณ)' : ''}
+                    </div>
+                    <div class="comment-text">${c.text}</div>
+                    <div class="comment-time">${c.timestamp}</div>
+                </div>
+            `).join('');
+        }
+
+        // Render Functions
+        function renderParticipants() {
+            const container = document.getElementById('participantsList');
+            document.getElementById('participantCount').textContent = participants.length;
+
+            container.innerHTML = participants.map(p => `
+                <div class="participant-item ${p.isBanned ? 'banned' : ''} ${p.isChampion ? 'champion' : ''}">
+                    ${p.isChampion ? '<div class="champion-star">⭐</div>' : ''}
+                    <div class="participant-info">
+                        <div class="participant-name">
+                            ${p.name}
+                            ${p.id === currentUser.id ? '(คุณ)' : ''}
+                            ${p.isAdmin ? '<span class="admin-badge">ADMIN</span>' : ''}
+                            ${p.isBanned ? '<span style="color: #ff006e;"> [BANNED]</span>' : ''}
+                        </div>
+                        <div class="participant-status">
+                            AI: ${p.aiScore || 0} | เพื่อน: ${p.friendScore || 0} | รวม: ${p.totalScore || 0}%
+                        </div>
+                    </div>
+                    <div class="participant-score">${p.totalScore || 0}%</div>
+                    ${p.id !== currentUser.id && !p.isBanned ? `
+                        <button class="vote-btn upvote" onclick="voteParticipant(${p.id}, true)">👍</button>
+                        <button class="vote-btn downvote" onclick="voteParticipant(${p.id}, false)">👎</button>
+                    ` : ''}
+                    ${currentUser.isAdmin && p.id !== currentUser.id ? `
+                        <div class="admin-controls">
+                            ${!p.isBanned ?
+                                `<button class="btn btn-danger btn-small" onclick="banParticipant(${p.id})">🚫 แบน</button>` :
+                                `<button class="btn btn-success btn-small" onclick="unbanParticipant(${p.id})">✅ ปลดแบน</button>`
+                            }
+                            <button class="btn btn-secondary btn-small" onclick="kickParticipant(${p.id})">👢 เตะออก</button>
+                            <button class="btn btn-primary btn-small" onclick="setChampion(${p.id})">⭐ ตั้งแชมป์</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function updateLeaderboard() {
+            const sorted = [...participants].sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+            const container = document.getElementById('leaderboardList');
+
+            container.innerHTML = sorted.map((p, index) => {
+                const rank = index + 1;
+                const rankClass = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+                const qualified = (p.totalScore || 0) >= 50;
+
+                return `
+                    <div class="leaderboard-item ${p.isChampion ? 'champion' : ''}">
+                        <div class="rank ${rankClass}">#${rank}</div>
+                        <div class="participant-info" style="flex: 1;">
+                            <div class="participant-name">
+                                ${p.name}
+                                ${p.isChampion ? ' ⭐' : ''}
+                            </div>
+                            <div class="participant-status">คะแนนรวม: ${p.totalScore || 0}%</div>
+                        </div>
+                        ${qualified ?
+                            '<span class="qualified-badge">✅ ผ่านรอบ</span>' :
+                            '<span class="eliminated-badge">❌ ตกรอบ</span>'
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Save/Load Data
+        function saveRoomData() {
+            if (currentRoom) {
+                const roomData = {
+                    code: currentRoom,
+                    participants: participants,
+                    comments: comments
+                };
+                localStorage.setItem('karaoke_room_' + currentRoom, JSON.stringify(roomData));
+
+                // Update current user in participants array
+                const index = participants.findIndex(p => p.id === currentUser.id);
+                if (index !== -1) {
+                    participants[index] = currentUser;
+                }
+            }
+        }
+
+        // Auto-refresh participants every 5 seconds
+        setInterval(() => {
+            if (currentRoom) {
+                const roomData = JSON.parse(localStorage.getItem('karaoke_room_' + currentRoom));
+                if (roomData) {
+                    participants = roomData.participants;
+                    comments = roomData.comments || [];
+
+                    // Update current user
+                    const updatedUser = participants.find(p => p.id === currentUser.id);
+                    if (updatedUser) {
+                        currentUser = updatedUser;
+                        updateScore();
+                    }
+
+                    renderParticipants();
+                    renderComments();
+                    updateLeaderboard();
+                }
+            }
+        }, 5000);
+
+        // Check device capabilities on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('=== Device Capability Check ===');
+            console.log('Protocol:', window.location.protocol);
+            console.log('navigator.mediaDevices:', !!navigator.mediaDevices);
+            console.log('getUserMedia:', !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+            console.log('Is HTTPS:', window.location.protocol === 'https:');
+            console.log('User Agent:', navigator.userAgent);
+
+            // Show warning if not HTTPS and not localhost
+            const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            const isHTTPS = window.location.protocol === 'https:';
+            const isFile = window.location.protocol === 'file:';
+
+            if (!isHTTPS && !isLocalhost && !isFile) {
+                console.warn('⚠️ Camera/Microphone will NOT work without HTTPS!');
+            }
+
+            if (isFile) {
+                console.warn('⚠️ Camera/Microphone will NOT work with file:// protocol!');
+            }
+        });
+    </script>
+</body>
+</html>
